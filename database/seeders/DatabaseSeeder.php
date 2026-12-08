@@ -10,7 +10,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        if (!app()->environment('local', 'testing')) {
+        if (! app()->environment('local', 'testing')) {
             return;
         }
 
@@ -106,6 +106,7 @@ class DatabaseSeeder extends Seeder
     {
         $users = DB::table('users');
         $id = (clone $users)->where('username', $username)->value('id');
+
         return $id ?? $users->insertGetId(['username' => $username, 'name' => $name, 'role' => $role,
             'email' => $username.'@logsheet.test', 'password' => Hash::make('DemoLogsheet2026!'),
             'created_at' => now(), 'updated_at' => now()]);
@@ -115,6 +116,7 @@ class DatabaseSeeder extends Seeder
     {
         $table = DB::table('catalog');
         $id = (clone $table)->where(['kind' => $kind, 'code' => $code])->value('id');
+
         return $id ?? $table->insertGetId(['kind' => $kind, 'code' => $code, 'name' => $name, 'parent_id' => $parent,
             'note' => $note, 'checklist' => $checklist, 'created_at' => now(), 'updated_at' => now()]);
     }
@@ -123,7 +125,7 @@ class DatabaseSeeder extends Seeder
     {
         $plans = DB::table('plans');
         $keys = ['kind' => $kind, 'title' => $title, 'target_id' => $target, 'template_id' => $template];
-        if (!(clone $plans)->where($keys)->exists()) {
+        if (! (clone $plans)->where($keys)->exists()) {
             $plans->insert($keys + ['operator_id' => $operator, 'due_date' => today()->addDays($days)->toDateString(),
                 'frequency' => $frequency, 'created_at' => now(), 'updated_at' => now()]);
         }

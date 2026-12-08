@@ -1,45 +1,96 @@
 <?php
 
-use App\Http\Controllers\LogsheetController as Logsheet;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MonitoringController;
+use App\Http\Controllers\PlanController;
+use App\Http\Controllers\PreventiveMaintenanceController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\WorkOrderController;
+use App\Http\Middleware\EnsureActiveAccount;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Guest
+|--------------------------------------------------------------------------
+*/
+
 Route::middleware('guest')->group(function () {
-    Route::get('/masuk', [Logsheet::class, 'loginForm'])->name('login');
-    Route::post('/masuk', [Logsheet::class, 'login'])->middleware('throttle:8,1');
+    Route::get('/masuk', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/masuk', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:8,1');
 });
 
-Route::middleware(['auth', \App\Http\Middleware\EnsureActiveAccount::class])->group(function () {
-    Route::post('/keluar', [Logsheet::class, 'logout'])->name('logout');
-    Route::get('/', [Logsheet::class, 'dashboard'])->name('dashboard');
-    Route::get('/work-order', [Logsheet::class, 'jobs'])->name('jobs');
-    Route::get('/work-order/baru', [Logsheet::class, 'jobForm'])->name('jobs.create');
-    Route::post('/work-order', [Logsheet::class, 'jobSave'])->name('jobs.store');
-    Route::get('/work-order/{id}', [Logsheet::class, 'jobShow'])->whereNumber('id')->name('jobs.show');
-    Route::get('/work-order/{id}/edit', [Logsheet::class, 'jobForm'])->whereNumber('id')->name('jobs.edit');
-    Route::put('/work-order/{id}', [Logsheet::class, 'jobSave'])->whereNumber('id')->name('jobs.update');
-    Route::patch('/work-order/{id}/status', [Logsheet::class, 'jobStatus'])->whereNumber('id')->name('jobs.status');
-    Route::get('/laporan', [Logsheet::class, 'report'])->name('report');
-    Route::get('/laporan/ekspor', [Logsheet::class, 'export'])->name('report.export');
-    Route::post('/master/template-pm/rujukan/{code}', [Logsheet::class, 'copyTemplate'])->name('template.copy');
-    Route::get('/master/{kind}', [Logsheet::class, 'catalog'])->name('catalog');
-    Route::get('/master/{kind}/baru', [Logsheet::class, 'catalogForm'])->name('catalog.create');
-    Route::post('/master/{kind}', [Logsheet::class, 'catalogSave'])->name('catalog.store');
-    Route::get('/master/{kind}/{id}/edit', [Logsheet::class, 'catalogForm'])->whereNumber('id')->name('catalog.edit');
-    Route::put('/master/{kind}/{id}', [Logsheet::class, 'catalogSave'])->whereNumber('id')->name('catalog.update');
-    Route::delete('/master/{kind}/{id}', [Logsheet::class, 'catalogDelete'])->whereNumber('id')->name('catalog.delete');
-    Route::get('/pengguna', [Logsheet::class, 'users'])->name('users');
-    Route::get('/pengguna/baru', [Logsheet::class, 'userForm'])->name('users.create');
-    Route::get('/pengguna/{id}/edit', [Logsheet::class, 'userForm'])->whereNumber('id')->name('users.edit');
-    Route::post('/pengguna', [Logsheet::class, 'userSave'])->name('users.store');
-    Route::put('/pengguna/{id}', [Logsheet::class, 'userSave'])->whereNumber('id')->name('users.update');
-    Route::get('/jadwal/{kind}', [Logsheet::class, 'plans'])->name('plans');
-    Route::get('/jadwal/{kind}/baru', [Logsheet::class, 'planForm'])->name('plans.create');
-    Route::post('/jadwal/{kind}', [Logsheet::class, 'planSave'])->name('plans.store');
-    Route::get('/jadwal/pm/{id}', [Logsheet::class, 'pmShow'])->whereNumber('id')->name('pm.show');
-    Route::patch('/jadwal/pm/{id}/checklist', [Logsheet::class, 'pmComplete'])->whereNumber('id')->name('pm.complete');
-    Route::patch('/jadwal/{kind}/{id}', [Logsheet::class, 'planStatus'])->whereNumber('id')->name('plans.status');
-    Route::get('/monitoring', [Logsheet::class, 'monitor'])->name('monitor');
-    Route::get('/monitoring/area/{id}', [Logsheet::class, 'monitorArea'])->whereNumber('id')->name('monitor.area');
-    Route::get('/monitoring/peralatan/{id}', [Logsheet::class, 'monitorDetail'])->whereNumber('id')->name('monitor.detail');
-    Route::post('/monitoring/peralatan/{id}', [Logsheet::class, 'readingSave'])->whereNumber('id')->name('monitor.reading');
+/*
+|--------------------------------------------------------------------------
+| Authenticated
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', EnsureActiveAccount::class])->group(function () {
+    Route::post('/keluar', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    // Work order
+    Route::controller(WorkOrderController::class)->prefix('work-order')->group(function () {
+        Route::get('/', 'index')->name('jobs');
+        Route::get('/baru', 'create')->name('jobs.create');
+        Route::post('/', 'store')->name('jobs.store');
+        Route::get('/{id}', 'show')->whereNumber('id')->name('jobs.show');
+        Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('jobs.edit');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('jobs.update');
+        Route::patch('/{id}/status', 'updateStatus')->whereNumber('id')->name('jobs.status');
+    });
+
+    // Laporan
+    Route::controller(ReportController::class)->prefix('laporan')->group(function () {
+        Route::get('/', 'index')->name('report');
+        Route::get('/ekspor', 'export')->name('report.export');
+    });
+
+    // Data master
+    Route::post('/master/template-pm/rujukan/{code}', [CatalogController::class, 'copyReference'])->name('template.copy');
+
+    Route::controller(CatalogController::class)->prefix('master/{kind}')->group(function () {
+        Route::get('/', 'index')->name('catalog');
+        Route::get('/baru', 'create')->name('catalog.create');
+        Route::post('/', 'store')->name('catalog.store');
+        Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('catalog.edit');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('catalog.update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('catalog.delete');
+    });
+
+    // Pengguna
+    Route::controller(UserController::class)->prefix('pengguna')->group(function () {
+        Route::get('/', 'index')->name('users');
+        Route::get('/baru', 'create')->name('users.create');
+        Route::post('/', 'store')->name('users.store');
+        Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('users.edit');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('users.update');
+    });
+
+    // Preventive maintenance (harus sebelum /jadwal/{kind} agar tidak tertimpa)
+    Route::controller(PreventiveMaintenanceController::class)->prefix('jadwal/pm')->group(function () {
+        Route::get('/{id}', 'show')->whereNumber('id')->name('pm.show');
+        Route::patch('/{id}/checklist', 'complete')->whereNumber('id')->name('pm.complete');
+    });
+
+    // Jadwal
+    Route::controller(PlanController::class)->prefix('jadwal/{kind}')->group(function () {
+        Route::get('/', 'index')->name('plans');
+        Route::get('/baru', 'create')->name('plans.create');
+        Route::post('/', 'store')->name('plans.store');
+        Route::patch('/{id}', 'updateStatus')->whereNumber('id')->name('plans.status');
+    });
+
+    // Monitoring
+    Route::controller(MonitoringController::class)->prefix('monitoring')->group(function () {
+        Route::get('/', 'index')->name('monitor');
+        Route::get('/area/{id}', 'area')->whereNumber('id')->name('monitor.area');
+        Route::get('/peralatan/{id}', 'equipment')->whereNumber('id')->name('monitor.detail');
+        Route::post('/peralatan/{id}', 'storeReading')->whereNumber('id')->name('monitor.reading');
+    });
 });

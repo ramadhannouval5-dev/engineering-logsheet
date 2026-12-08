@@ -14,7 +14,7 @@
         <x-field name="operator_id" label="Operator"><select name="operator_id" required><option value="">Pilih operator</option>@foreach($operators as $operator)<option value="{{ $operator->id }}" @selected((string) old('operator_id') === (string) $operator->id)>{{ $operator->name }}</option>@endforeach</select></x-field>
         <x-field name="due_date" :label="$kind === 'pm' ? 'Tanggal mulai' : 'Tanggal jadwal'"><input name="due_date" type="date" required value="{{ old('due_date', today()->toDateString()) }}"></x-field>
         @if($kind === 'pm')
-        <x-field name="frequency" label="Frekuensi"><select name="frequency" required>@foreach(array_slice(\App\Logsheet::FREQUENCIES, 1) as $frequency)<option @selected(old('frequency', 'Bulanan') === $frequency)>{{ $frequency }}</option>@endforeach</select></x-field>
+        <x-field name="frequency" label="Frekuensi"><select name="frequency" required>@foreach(array_slice(\App\Support\Logsheet::FREQUENCIES, 1) as $frequency)<option @selected(old('frequency', 'Bulanan') === $frequency)>{{ $frequency }}</option>@endforeach</select></x-field>
         @else
         <input type="hidden" name="frequency" value="Sekali">
         @endif

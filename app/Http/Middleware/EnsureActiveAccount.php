@@ -11,10 +11,11 @@ class EnsureActiveAccount
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (!$request->user()?->active) {
+        if (! $request->user()?->active) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
+
             return redirect()->route('login')->withErrors(['username' => 'Akun ini sudah dinonaktifkan.']);
         }
 

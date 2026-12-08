@@ -41,7 +41,7 @@
             <div class="nav-children">
                 <a @class(['nav-link', 'active' => $kind === 'pm' || str_starts_with($routeName, 'pm.')]) href="{{ route('plans', 'pm') }}" @if($kind === 'pm' || str_starts_with($routeName, 'pm.')) aria-current="page" @endif><i data-lucide="calendar-check"></i> Jadwal PM</a>
                 @foreach($pmKinds as $key => $icon)
-                <a @class(['nav-link', 'active' => $catalogLink($key)]) href="{{ route('catalog', $key) }}" @if($catalogLink($key)) aria-current="page" @endif><i data-lucide="{{ $icon }}"></i> {{ \App\Logsheet::CATALOG[$key][0] }}</a>
+                <a @class(['nav-link', 'active' => $catalogLink($key)]) href="{{ route('catalog', $key) }}" @if($catalogLink($key)) aria-current="page" @endif><i data-lucide="{{ $icon }}"></i> {{ \App\Support\Logsheet::CATALOG[$key][0] }}</a>
                 @endforeach
             </div>
         </details>
@@ -50,7 +50,7 @@
             <summary class="nav-link"><i data-lucide="database"></i> Data Master <i class="nav-chevron" data-lucide="chevron-down"></i></summary>
             <div class="nav-children">
                 @foreach($masterKinds as $key => $icon)
-                <a @class(['nav-link', 'active' => $catalogLink($key)]) href="{{ route('catalog', $key) }}" @if($catalogLink($key)) aria-current="page" @endif><i data-lucide="{{ $icon }}"></i> {{ \App\Logsheet::CATALOG[$key][0] }}</a>
+                <a @class(['nav-link', 'active' => $catalogLink($key)]) href="{{ route('catalog', $key) }}" @if($catalogLink($key)) aria-current="page" @endif><i data-lucide="{{ $icon }}"></i> {{ \App\Support\Logsheet::CATALOG[$key][0] }}</a>
                 @endforeach
             </div>
         </details>

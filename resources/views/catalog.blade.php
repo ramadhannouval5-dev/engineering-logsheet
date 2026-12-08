@@ -10,7 +10,7 @@
     <div class="panel-heading panel-toolbar"><div><h2>Daftar {{ $title }}</h2><p>{{ $rows->total() }} data ditemukan.</p></div><x-search /></div>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Daftar {{ $title }}">
     <table>
-        <thead><tr><th>Kode</th><th>Nama</th>@if($parent)<th>{{ \App\Logsheet::CATALOG[$parent][0] }}</th>@endif<th>{{ $noteLabel }}</th>@if($kind === 'template-pm')<th>Checklist</th>@endif<th>Status</th>@if(auth()->user()->role === 'Admin')<th>Aksi</th>@endif</tr></thead>
+        <thead><tr><th>Kode</th><th>Nama</th>@if($parent)<th>{{ \App\Support\Logsheet::CATALOG[$parent][0] }}</th>@endif<th>{{ $noteLabel }}</th>@if($kind === 'template-pm')<th>Checklist</th>@endif<th>Status</th>@if(auth()->user()->role === 'Admin')<th>Aksi</th>@endif</tr></thead>
         <tbody>
         @forelse($rows as $row)
             <tr><td class="table-code">{{ $row->code }}</td><td class="table-title">{{ $row->name }}</td>@if($parent)<td>{{ $row->parent ?? '—' }}</td>@endif<td>{{ $row->note ?? '—' }}</td>
@@ -33,7 +33,7 @@
     <div class="panel-heading"><div><h2>Template Rujukan</h2><p>Salin rujukan ke daftar template lokal untuk menyesuaikan checklist.</p></div></div>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Template rujukan"><table>
         <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Aksi</th></tr></thead>
-        <tbody>@foreach(\App\Logsheet::PM_REFERENCES as $code => [$name, $category])
+        <tbody>@foreach(\App\Support\Logsheet::PM_REFERENCES as $code => [$name, $category])
         <tr><td class="table-code">{{ $code }}</td><td class="table-title">{{ $name }}</td><td>{{ $category }}</td>
             <td><form method="post" action="{{ route('template.copy', $code) }}">@csrf<button class="button secondary small" type="submit">Salin Template</button></form></td></tr>
         @endforeach</tbody>

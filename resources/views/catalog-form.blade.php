@@ -9,7 +9,7 @@
         <x-field name="code" label="Kode"><input name="code" required maxlength="32" value="{{ old('code', $row?->code) }}"></x-field>
         <x-field name="name" :label="'Nama '.$title"><input name="name" required maxlength="150" value="{{ old('name', $row?->name) }}"></x-field>
         @if($parent)
-            <x-field name="parent_id" :label="\App\Logsheet::CATALOG[$parent][0]"><select name="parent_id" required><option value="">Pilih {{ \App\Logsheet::CATALOG[$parent][0] }}</option>@foreach($choices as $choice)<option value="{{ $choice->id }}" @selected((string) old('parent_id', $row?->parent_id) === (string) $choice->id)>{{ $choice->name }} · {{ $choice->code }}</option>@endforeach</select></x-field>
+            <x-field name="parent_id" :label="\App\Support\Logsheet::CATALOG[$parent][0]"><select name="parent_id" required><option value="">Pilih {{ \App\Support\Logsheet::CATALOG[$parent][0] }}</option>@foreach($choices as $choice)<option value="{{ $choice->id }}" @selected((string) old('parent_id', $row?->parent_id) === (string) $choice->id)>{{ $choice->name }} · {{ $choice->code }}</option>@endforeach</select></x-field>
         @endif
         <x-field name="note" :label="$noteLabel.' (opsional)'"><input name="note" maxlength="255" value="{{ old('note', $row?->note) }}"></x-field>
         <x-field name="active" label="Status"><select name="active"><option value="1" @selected((string) old('active', $row?->active ?? 1) === '1')>Aktif</option><option value="0" @selected((string) old('active', $row?->active) === '0')>Nonaktif</option></select></x-field>

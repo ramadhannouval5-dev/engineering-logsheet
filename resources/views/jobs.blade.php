@@ -14,7 +14,7 @@
     <div class="panel-heading"><div><h2>Filter Work Order</h2></div></div>
     <form method="get" class="filter-form">
         <x-field name="q" label="Cari pekerjaan"><input name="q" value="{{ request('q') }}" maxlength="100" placeholder="Nomor, pekerjaan, atau area"></x-field>
-        <x-field name="status" label="Status"><select name="status"><option value="">Semua status</option>@foreach(\App\Logsheet::STATUSES as $status)<option @selected(request('status') === $status)>{{ $status }}</option>@endforeach</select></x-field>
+        <x-field name="status" label="Status"><select name="status"><option value="">Semua status</option>@foreach(\App\Support\Logsheet::STATUSES as $status)<option @selected(request('status') === $status)>{{ $status }}</option>@endforeach</select></x-field>
         <x-field name="from" label="Tenggat mulai"><input type="date" name="from" value="{{ request('from') }}"></x-field>
         <x-field name="to" label="Tenggat akhir"><input type="date" name="to" value="{{ request('to') }}"></x-field>
         @if(auth()->user()->role === 'Admin')

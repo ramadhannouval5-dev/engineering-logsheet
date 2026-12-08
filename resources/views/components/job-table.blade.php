@@ -4,7 +4,7 @@
     <thead><tr><th>Work Order</th><th>Area</th><th>Operator</th><th>Tenggat</th><th>Status</th><th><span class="sr-only">Aksi</span></th></tr></thead>
     <tbody>
     @forelse($rows as $row)
-        @php($isLate = $row->due_date < today()->toDateString() && !in_array($row->status, \App\Logsheet::CLOSED))
+        @php($isLate = $row->due_date < today()->toDateString() && !in_array($row->status, \App\Support\Logsheet::CLOSED))
         <tr>
             <td><a class="table-title" href="{{ route('jobs.show', $row->id) }}">{{ $row->title }}</a><small class="table-code">{{ $row->code }}</small></td>
             <td>{{ $row->area }}</td>
