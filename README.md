@@ -104,3 +104,6 @@ Aplikasi berjalan di Vercel memakai runtime komunitas [`vercel-php`](https://git
 - Work order menampilkan tindakan sesuai status dan peran pengguna, dengan satu tahap persetujuan oleh Admin. Persetujuan per divisi, logsheet per work order, integrasi sensor, dan ekspor PDF berada di luar cakupan versi ini.
 - Template PM dapat dibuat manual atau disalin dari contoh rujukan. Jadwal menyimpan salinan checklist saat dibuat, sehingga isi jadwal tidak berubah ketika template diedit.
 - Laporan mengekspor CSV dengan filter yang sama dengan layar, dan nilai sel diamankan dari formula injection.
+
+## Kontributor
+- Maghrobby
